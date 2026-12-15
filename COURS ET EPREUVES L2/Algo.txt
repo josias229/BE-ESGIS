@@ -1,0 +1,50 @@
+Algorithme tri_ fusion (tab: tableaul5]
+de entier
+Variables
+i, j, k, milieu: entier gauche, droite: tableau[3] de entier
+Debut
+D Copier
+si taille (tab) › 1 alors
+milieu ‹- taille(tab) / 2 pour i de 1 à milieu faire gauchelil ‹- tablil
+finpour
+pour j de 1 à taille (tab) -
+milieu faire
+droitelj] ‹- tab[milieu + jl
+finpour tri_fusion (gauche)
+tri_fusion(droite)
+fusionner (gauche, droite, tab)
+finsi
+Fin
+Procedure fusionner (gauche, droite, tab: tableau)
+Variables i, j, k: entier
+Debut
+i
+<- 1
+<- 1
+k
+<- 1
+tantque i <= taille (gauche) et j <=
+taille (droite) faire
+si gaucheli] ‹ droiteljl alors
+tablk] ‹- gauche[il
+i ‹-i+ 1
+sinon
+tablk] ‹- droiteljl
+
+j<-j+1
+finsi
+k <-k + 1
+finpour
+si i › taille(gauche) alors
+repeter
+tab[k] ‹- droiteljl
+j<-j + 1
+k <- k+ 1
+jusqu'à j › taille(droite)
+sinon repeter
+tab[k] ‹- gauchelil
+i‹- i + 1
+k <-k+ 1
+jusqu'à i › taille (gauche)
+finsi
+Fin
