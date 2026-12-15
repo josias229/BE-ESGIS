@@ -7,44 +7,69 @@
     <meta name="description" content="Épreuves, cours, TD, corrigés et fiches récap de Licence 1 IRT à l'ESGIS, classés par matière et par année.">
     <meta name="theme-color" content="#0f172a">
     <link rel="icon" href="logo.png">
+
+    <!-- Tailwind CSS + thème de la charte (assets/config.js) -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="assets/config.js"></script>
+
+    <!-- Typographies : Plus Jakarta Sans (titres) & Inter (texte), comme sur l'accueil -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="assets/katex/katex.min.css">
     <link rel="stylesheet" href="assets/style.css">
 </head>
 <body class="font-sans text-brand-dark antialiased" data-page="niveau" data-niveau="L1">
-    <header class="w-full py-4 sm:py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex justify-between items-center gap-3 bg-transparent">
-        <a href="index.html" class="flex items-center gap-2 group">
-            <div class="flex items-center justify-center w-8 h-8 rounded-full bg-slate-100 group-hover:bg-slate-200 smooth-transition">
-                <i data-lucide="arrow-left" class="w-4 h-4 text-brand-dark"></i>
+
+    <!-- En-tête identique à l'accueil, avec le sélecteur de niveau -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/75 border-b border-slate-200/70">
+        <div class="py-3.5 sm:py-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex justify-between items-center gap-3">
+            <a href="index.html" class="flex items-center gap-2.5 min-w-0" aria-label="ESGIS Ressources — retour à l'accueil">
+                <div class="flex items-center">
+                    <img src="logo.png" alt="" class="w-8 h-8 mr-2 object-contain"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <span class="hidden w-8 h-8 mr-2 rounded-lg bg-brand-dark text-white items-center justify-center font-display font-extrabold text-sm">E</span>
+                    <span class="font-display font-extrabold text-2xl tracking-tighter text-brand-dark leading-none">esgis</span>
+                </div>
+                <span class="hidden sm:inline-block bg-brand-red text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">Ressources</span>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <nav class="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 text-xs font-semibold shadow-sm" aria-label="Niveaux">
+                    <a href="l1.html" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white" aria-current="page">L1</a>
+                    <a href="l2.html" class="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-brand-dark hover:bg-slate-50 smooth-transition">L2</a>
+                    <a href="l3.html" class="px-2.5 py-1.5 rounded-lg text-slate-500 hover:text-brand-dark hover:bg-slate-50 smooth-transition">L3</a>
+                </nav>
+                <a data-lien="mentor" target="_blank" rel="noopener"
+                    class="text-slate-600 hover:text-brand-dark hover:bg-slate-100 text-sm font-medium px-3 py-2 rounded-lg smooth-transition hidden lg:inline-flex items-center gap-1.5">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600" stroke-width="1.75"></i>
+                    Devenir Mentor
+                </a>
+                <button type="button" data-modale="soumettre"
+                    class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-semibold py-2 px-3 sm:px-4 rounded-xl flex items-center gap-2 shadow-sm hover:shadow smooth-transition focus-ring"
+                    aria-label="Soumettre une ressource">
+                    <i data-lucide="plus" class="w-4 h-4" stroke-width="2.2"></i><span class="hidden sm:inline">Soumettre</span>
+                </button>
             </div>
-            <span class="font-semibold text-brand-dark">Accueil</span>
-        </a>
-        <div class="flex items-center gap-2">
-            <nav class="flex items-center bg-white border border-brand-border rounded p-0.5 text-xs font-semibold" aria-label="Niveaux">
-                <a href="l1.html" class="px-2.5 py-1.5 rounded bg-blue-600 text-white" aria-current="page">L1</a>
-                <a href="l2.html" class="px-2.5 py-1.5 rounded text-slate-500 hover:text-brand-dark hover:bg-slate-50" >L2</a>
-                <a href="l3.html" class="px-2.5 py-1.5 rounded text-slate-500 hover:text-brand-dark hover:bg-slate-50" >L3</a>
-            </nav>
-            <button type="button" data-modale="soumettre" class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-3 rounded flex items-center gap-2 smooth-transition focus-ring" aria-label="Soumettre une ressource">
-                <i data-lucide="plus" class="w-4 h-4" stroke-width="2"></i><span class="hidden sm:inline">Soumettre</span>
-            </button>
         </div>
     </header>
 
-    <main id="app" class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col items-start">
+    <!-- Contenu rendu par assets/app.js : matières, page d'une matière, quiz express (#quiz) -->
+    <main id="app" class="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-start">
         <p class="text-sm text-brand-gray">Chargement des matières…</p>
         <noscript><p class="mt-4 text-sm text-brand-red">Activez JavaScript pour afficher les ressources.</p></noscript>
     </main>
 
-    <footer class="w-full mt-auto border-t border-slate-100 py-6">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-brand-gray">
-            <span>&copy; 2026 Librairie ESGIS</span>
-            <div class="flex items-center gap-4">
+    <!-- Pied de page identique à l'accueil -->
+    <footer class="w-full mt-auto border-t border-slate-200/80 bg-white/60 backdrop-blur-sm py-6">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                <span>Créé par les apprenants du G3-L2-IRT pour les étudiants de l'ESGIS</span>
+            </div>
+            <div class="flex items-center gap-5 font-medium">
                 <a data-lien="soumission" target="_blank" rel="noopener" class="hover:text-brand-dark smooth-transition">Nous contacter</a>
                 <a href="#" data-modale="confidentialite" class="hover:text-brand-dark smooth-transition">Confidentialité</a>
             </div>
@@ -53,6 +78,8 @@
 
     <script src="assets/catalogue.js"></script>
     <script src="assets/contenus.js"></script>
+    <script src="assets/quiz-questions.js"></script>
+    <script src="assets/quiz.js"></script>
     <script src="assets/app.js"></script>
 </body>
 </html>

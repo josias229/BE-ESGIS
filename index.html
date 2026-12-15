@@ -1,204 +1,522 @@
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>ESGIS - Librairie d'Épreuves & Mentorat</title>
-    <meta name="description" content="Banque d'épreuves de l'ESGIS : anciens sujets, cours, TD et corrigés de la Licence 1 à la Licence 3, classés par matière et par année, à télécharger gratuitement.">
+    <title>ESGIS - Librairie d'Épreuves &amp; Mentorat</title>
+    <meta name="description"
+        content="Banque d'épreuves de l'ESGIS : anciens sujets, cours, TD et corrigés de la Licence 1 à la Licence 3, classés par matière et par année, à télécharger gratuitement.">
     <meta name="theme-color" content="#0f172a">
     <meta property="og:title" content="ESGIS Ressources — Librairie d'épreuves">
-    <meta property="og:description" content="Anciens sujets, cours, TD et corrigés de L1 à L3, classés par matière et par année.">
+    <meta property="og:description"
+        content="Anciens sujets, cours, TD et corrigés de L1 à L3, classés par matière et par année.">
     <meta property="og:image" content="logo.png">
     <link rel="icon" href="logo.png">
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Thème Tailwind (polices et couleurs de la charte) : assets/config.js -->
     <script src="assets/config.js"></script>
+
+    <!-- Typographies : Plus Jakarta Sans (Titres) & Inter (Corps) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <!-- Lucide Icons pour une finesse et un rendu professionnel -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+        rel="stylesheet">
+
+    <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Styles communs à toutes les pages (charte, dossiers, onglets, quiz) -->
     <link rel="stylesheet" href="assets/katex/katex.min.css">
     <link rel="stylesheet" href="assets/style.css">
+
 </head>
+
 <body class="font-sans text-brand-dark antialiased" data-page="accueil">
 
-    <header class="w-full py-4 sm:py-6 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex justify-between items-center gap-3 bg-transparent">
-        <a href="index.html" class="flex items-center gap-2 min-w-0" aria-label="ESGIS Ressources — accueil">
-            <!-- Logo façon JNC original -->
-            <div class="flex items-center">
-                <img src="logo.png" alt="ESGIS Logo" class="w-8 h-8 mr-2 object-contain">
-                <span class="font-bold text-2xl tracking-tighter text-brand-dark leading-none">esgis</span>
-            </div>
-            <!-- Badge rouge "RESSOURCES" comme dans la maquette -->
-            <span class="bg-brand-red text-white text-[9px] font-bold px-2 py-1 rounded uppercase tracking-wider ml-1 mt-1">
-                Ressources
-            </span>
-        </a>
-
-        <div class="flex items-center gap-2 sm:gap-4">
-            <a data-lien="mentor" target="_blank" rel="noopener" class="text-brand-gray hover:text-brand-dark text-sm font-medium smooth-transition hidden sm:flex items-center gap-1.5">
-                <i data-lucide="graduation-cap" class="w-4 h-4" stroke-width="1.5"></i>
-                Devenir Mentor
+    <!-- =========================================================
+         EN-TÊTE (STICKY GLASSMORPHISM)
+         ========================================================= -->
+    <header class="sticky top-0 z-40 w-full backdrop-blur-md bg-white/75 border-b border-slate-200/70">
+        <div class="py-3.5 sm:py-4 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex justify-between items-center gap-3">
+            <a href="index.html" class="flex items-center gap-2.5 min-w-0 group"
+                aria-label="ESGIS Ressources — accueil">
+                <div class="flex items-center">
+                    <img src="logo.png" alt="ESGIS Logo" class="w-8 h-8 mr-2 object-contain"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <!-- Fallback discret uniquement si logo.png est absent en prévisualisation -->
+                    <span
+                        class="hidden w-8 h-8 mr-2 rounded-lg bg-brand-dark text-white items-center justify-center font-display font-extrabold text-sm">E</span>
+                    <span
+                        class="font-display font-extrabold text-2xl tracking-tighter text-brand-dark leading-none">esgis</span>
+                </div>
+                <span
+                    class="bg-brand-red text-white text-[10px] font-bold px-2 py-0.5 rounded-md uppercase tracking-wider shadow-sm">
+                    Ressources
+                </span>
             </a>
-            <button type="button" data-modale="soumettre" class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-3 sm:px-4 rounded flex items-center gap-2 smooth-transition focus-ring">
-                <i data-lucide="plus" class="w-4 h-4" stroke-width="2"></i>
-                <span>Soumettre</span>
-            </button>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a data-lien="mentor" target="_blank" rel="noopener"
+                    class="text-slate-600 hover:text-brand-dark hover:bg-slate-100 text-sm font-medium px-3 py-2 rounded-lg smooth-transition hidden sm:inline-flex items-center gap-1.5">
+                    <i data-lucide="graduation-cap" class="w-4 h-4 text-blue-600" stroke-width="1.75"></i>
+                    Devenir Mentor
+                </a>
+                <button type="button" data-modale="soumettre"
+                    class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-semibold py-2 px-3.5 sm:px-4 rounded-xl flex items-center gap-2 shadow-sm hover:shadow smooth-transition focus-ring">
+                    <i data-lucide="plus" class="w-4 h-4" stroke-width="2.2"></i>
+                    <span>Soumettre</span>
+                </button>
+            </div>
         </div>
     </header>
 
-    <main class="flex-grow w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex flex-col items-start">
+    <!-- =========================================================
+         CONTENU PRINCIPAL
+         ========================================================= -->
+    <main class="flex-grow w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 flex flex-col items-start">
 
-        <div class="w-full mb-8 sm:mb-10">
-            <h1 class="text-[28px] sm:text-[32px] md:text-[44px] font-bold tracking-tight text-brand-dark leading-tight mb-4">
-                La librairie d'épreuves, de projets <span class="text-slate-500 font-normal">et</span><br class="hidden md:block"/>
-                <span class="text-slate-500 font-normal">mentors pour vos révisions.</span>
+        <!-- HERO SECTION -->
+        <section class="w-full mb-8 sm:mb-10">
+            <div
+                class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 shadow-sm text-xs font-medium text-slate-600 mb-4">
+                <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                <span>Bibliothèque étudiante ouverte</span>
+                <span class="text-slate-300">•</span>
+                <span class="text-brand-dark font-semibold"><span data-total>—</span> documents disponibles</span>
+            </div>
+
+            <h1
+                class="font-display text-[28px] sm:text-[38px] md:text-[46px] font-extrabold tracking-tight text-brand-dark leading-[1.12] mb-4">
+                La librairie d'épreuves, de projets <span class="text-slate-400 font-semibold">et</span><br
+                    class="hidden md:block" />
+                <span class="text-slate-500 font-semibold">mentors pour vos révisions.</span>
             </h1>
-            <p class="text-base text-brand-gray max-w-2xl leading-relaxed">
+
+            <p class="text-base text-slate-600 max-w-2xl leading-relaxed">
                 Une ressource ouverte pour les étudiants en recherche d'anciens sujets (L1 à L3),
                 et celles et ceux qui souhaitent accompagner leurs camarades en tant que mentor.
-                <span class="whitespace-nowrap"><span class="font-semibold text-brand-dark" data-total>—</span> documents à télécharger.</span>
             </p>
-        </div>
+        </section>
 
-        <!-- Barre de recherche identique à la maquette -->
-        <form class="w-full flex mb-6" role="search" onsubmit="event.preventDefault()">
+        <!-- BARRE DE RECHERCHE ÉLEVÉE -->
+        <form class="w-full flex items-stretch gap-2.5 mb-6" role="search" onsubmit="event.preventDefault()">
             <label for="recherche" class="sr-only">Rechercher une ressource</label>
-            <div class="flex items-center w-full bg-white border border-brand-border rounded overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.02)] focus-within:border-slate-400 smooth-transition">
-                <div class="pl-4 pr-2 text-slate-400">
-                    <i data-lucide="search" class="w-5 h-5" stroke-width="1.5"></i>
+            <div
+                class="flex items-center flex-1 bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 smooth-transition">
+                <div class="pl-4 pr-2.5 text-slate-400">
+                    <i data-lucide="search" class="w-5 h-5" stroke-width="1.75"></i>
                 </div>
                 <input type="search" id="recherche" data-recherche autocomplete="off" enterkeyhint="search"
-                       class="flex-1 py-3 px-2 text-sm text-brand-dark placeholder-slate-400 bg-transparent w-full min-w-0"
-                       placeholder="Rechercher une matière, une épreuve, une année…">
-                <kbd class="hidden md:inline-block mr-3 text-[10px] font-medium text-slate-400 border border-brand-border rounded px-1.5 py-0.5">/</kbd>
+                    class="flex-1 py-3.5 px-1 text-sm sm:text-[15px] text-brand-dark placeholder-slate-400 bg-transparent w-full min-w-0 outline-none"
+                    placeholder="Rechercher une matière, une épreuve, une année…">
+                <kbd
+                    class="hidden md:inline-flex items-center justify-center mr-3.5 text-[11px] font-semibold text-slate-400 bg-slate-50 border border-slate-200 rounded-md px-2 py-0.5">/</kbd>
             </div>
-            <!-- Bouton append foncé de la maquette : proposer une ressource -->
-            <button type="button" data-modale="soumettre" class="bg-brand-dark hover:bg-slate-800 text-white px-4 sm:px-5 ml-2 rounded flex items-center justify-center smooth-transition focus-ring flex-shrink-0" title="Soumettre une ressource" aria-label="Soumettre une ressource">
-                <i data-lucide="plus" class="w-5 h-5" stroke-width="1.5"></i>
+
+            <!-- Bouton append foncé : proposer une ressource -->
+            <button type="button" data-modale="soumettre"
+                class="bg-brand-dark hover:bg-slate-800 text-white px-4 sm:px-5 rounded-2xl flex items-center justify-center gap-2 shadow-sm hover:shadow smooth-transition focus-ring flex-shrink-0"
+                title="Soumettre une ressource" aria-label="Soumettre une ressource">
+                <i data-lucide="plus" class="w-5 h-5" stroke-width="2"></i>
+                <span class="hidden sm:inline text-sm font-semibold">Ajouter</span>
             </button>
         </form>
 
-        <div class="flex flex-wrap items-center gap-2 w-full mb-8 sm:mb-10 border-b border-brand-border pb-6 sm:pb-8">
-            <button type="button" data-famille="tout" aria-pressed="true" class="bg-brand-dark border border-brand-dark text-white text-xs font-medium px-4 py-2 rounded focus-ring smooth-transition">
-                Toutes les ressources
-            </button>
-            <button type="button" data-famille="epreuve" aria-pressed="false" class="bg-white border border-brand-border text-slate-600 hover:text-brand-dark hover:bg-slate-50 text-xs font-medium px-4 py-2 rounded flex items-center gap-2 smooth-transition focus-ring">
-                <span class="w-1.5 h-1.5 rounded-full bg-brand-red"></span> Épreuves
-            </button>
-            <button type="button" data-famille="cours" aria-pressed="false" class="bg-white border border-brand-border text-slate-600 hover:text-brand-dark hover:bg-slate-50 text-xs font-medium px-4 py-2 rounded flex items-center gap-2 smooth-transition focus-ring">
-                <span class="w-1.5 h-1.5 rounded-full bg-dot-irt"></span> Cours
-            </button>
-            <button type="button" data-famille="td" aria-pressed="false" class="bg-white border border-brand-border text-slate-600 hover:text-brand-dark hover:bg-slate-50 text-xs font-medium px-4 py-2 rounded flex items-center gap-2 smooth-transition focus-ring">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> TD &amp; TP
-            </button>
-            <button type="button" data-famille="corrige" aria-pressed="false" class="bg-white border border-brand-border text-slate-600 hover:text-brand-dark hover:bg-slate-50 text-xs font-medium px-4 py-2 rounded flex items-center gap-2 smooth-transition focus-ring">
-                <span class="w-1.5 h-1.5 rounded-full bg-dot-gestion"></span> Corrigés
-            </button>
+        <!-- ONGLETS DE FILTRAGE DIFFÉRENCIÉS + SÉLECTEUR DE NIVEAU -->
+        <section class="w-full mb-10 pb-6 border-b border-slate-200/80" aria-label="Filtres de ressources">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <!-- Toutes -->
+                <button type="button" data-famille="tout" aria-pressed="true" class="filter-tab focus-ring">
+                    <span class="tab-icon">
+                        <i data-lucide="layers" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    </span>
+                    <span>Toutes les ressources</span>
+                </button>
 
-            <!-- Sélecteur d'année façon dropdown -->
-            <label for="filtre-niveau" class="sr-only">Niveau</label>
-            <select id="filtre-niveau" class="select-btn bg-white border border-brand-border text-slate-600 hover:text-brand-dark hover:bg-slate-50 text-xs font-medium pl-4 py-2 rounded smooth-transition focus-ring ml-0 sm:ml-auto">
-                <option value="">Année (L1, L2, L3)</option>
-                <option value="L1">Licence 1</option>
-                <option value="L2">Licence 2</option>
-                <option value="L3">Licence 3</option>
-            </select>
-        </div>
+                <!-- Épreuves -->
+                <button type="button" data-famille="epreuve" aria-pressed="false" class="filter-tab focus-ring">
+                    <span class="tab-icon">
+                        <i data-lucide="file-text" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    </span>
+                    <span>Épreuves</span>
+                </button>
 
-        <!-- Résultats de recherche (remplis par assets/app.js) -->
+                <!-- Cours -->
+                <button type="button" data-famille="cours" aria-pressed="false" class="filter-tab focus-ring">
+                    <span class="tab-icon">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    </span>
+                    <span>Cours</span>
+                </button>
+
+                <!-- TD & TP -->
+                <button type="button" data-famille="td" aria-pressed="false" class="filter-tab focus-ring">
+                    <span class="tab-icon">
+                        <i data-lucide="terminal" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    </span>
+                    <span>TD &amp; TP</span>
+                </button>
+
+                <!-- Corrigés -->
+                <button type="button" data-famille="corrige" aria-pressed="false" class="filter-tab focus-ring">
+                    <span class="tab-icon">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5" stroke-width="2"></i>
+                    </span>
+                    <span>Corrigés</span>
+                </button>
+
+                <!-- Sélecteur d'année -->
+                <div class="ml-0 lg:ml-auto w-full sm:w-auto mt-1 sm:mt-0">
+                    <label for="filtre-niveau" class="sr-only">Niveau</label>
+                    <select id="filtre-niveau"
+                        class="select-btn w-full sm:w-auto bg-white border border-slate-200 text-slate-700 hover:border-slate-300 text-xs sm:text-[13px] font-semibold pl-3.5 py-2.5 rounded-xl shadow-sm smooth-transition focus-ring cursor-pointer">
+                        <option value="">Année (L1, L2, L3)</option>
+                        <option value="L1">Licence 1</option>
+                        <option value="L2">Licence 2</option>
+                        <option value="L3">Licence 3</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- RÉSULTATS DE RECHERCHE (remplis dynamiquement par assets/app.js) -->
         <div id="resultats" class="w-full mb-10 hidden"></div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 w-full">
-
-            <!-- Carte L1 -->
-            <a href="l1.html" class="block group relative p-6 bg-white border border-brand-border rounded-xl hover:border-blue-400 hover:shadow-lg hover:-translate-y-1 smooth-transition overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-br from-blue-50 to-transparent opacity-0 group-hover:opacity-100 smooth-transition"></div>
-                <div class="relative z-10 flex flex-col items-center text-center h-full">
-                    <div class="w-16 h-16 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center mb-4 group-hover:scale-110 smooth-transition shadow-sm">
-                        <i data-lucide="book-open" class="w-8 h-8" stroke-width="1.5"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-brand-dark mb-2">Licence 1</h3>
-                    <p class="text-sm text-brand-gray mb-3">
-                        Découvrez les bases fondamentales. Algorithmique, architecture, bases de données, etc.
-                    </p>
-                    <p class="text-xs text-brand-gray mb-4" data-compteur="L1">&nbsp;</p>
-                    <span class="mt-auto inline-flex items-center text-blue-600 text-sm font-semibold gap-1 group-hover:gap-2 smooth-transition">
-                        Explorer <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </span>
+        <!-- =========================================================
+             SECTION DES CLASSES : DOSSIERS COLORÉS AVEC ICÔNES EN TRANSPARENCE
+             ========================================================= -->
+        <section class="w-full" aria-label="Dossiers par niveau de Licence">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="font-display text-lg sm:text-xl font-bold text-brand-dark">Parcourir par promotion</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Ouvrez le dossier correspondant à votre année
+                        académique.</p>
                 </div>
-            </a>
+            </div>
 
-            <!-- Carte L2 -->
-            <a href="l2.html" class="block group relative p-6 bg-white border border-brand-border rounded-xl hover:border-emerald-400 hover:shadow-lg hover:-translate-y-1 smooth-transition overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-br from-emerald-50 to-transparent opacity-0 group-hover:opacity-100 smooth-transition"></div>
-                <div class="relative z-10 flex flex-col items-center text-center h-full">
-                    <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4 group-hover:scale-110 smooth-transition shadow-sm">
-                        <i data-lucide="code" class="w-8 h-8" stroke-width="1.5"></i>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7 w-full">
+
+                <!-- DOSSIER LICENCE 1 (BLEU) -->
+                <a href="l1.html" class="folder-card folder-l1 group focus-ring rounded-2xl">
+                    <div class="folder-tab" style="background: var(--folder-back);">
+                        <span class="w-1.5 h-1.5 rounded-full bg-blue-200"></span>
+                        <span>Dossier L1</span>
                     </div>
-                    <h3 class="text-xl font-bold text-brand-dark mb-2">Licence 2</h3>
-                    <p class="text-sm text-brand-gray mb-3">
-                        Approfondissement des concepts. Programmation avancée, systèmes, réseau étendu.
-                    </p>
-                    <p class="text-xs text-brand-gray mb-4" data-compteur="L2">&nbsp;</p>
-                    <span class="mt-auto inline-flex items-center text-emerald-600 text-sm font-semibold gap-1 group-hover:gap-2 smooth-transition">
-                        Explorer <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </span>
-                </div>
-            </a>
+                    <div class="folder-paper-back" aria-hidden="true"></div>
+                    <div class="folder-paper" aria-hidden="true"></div>
 
-            <!-- Carte L3 -->
-            <a href="l3.html" class="block group relative p-6 bg-white border border-brand-border rounded-xl hover:border-purple-400 hover:shadow-lg hover:-translate-y-1 smooth-transition overflow-hidden sm:col-span-2 md:col-span-1">
-                <div class="absolute inset-0 bg-gradient-to-br from-purple-50 to-transparent opacity-0 group-hover:opacity-100 smooth-transition"></div>
-                <div class="relative z-10 flex flex-col items-center text-center h-full">
-                    <div class="w-16 h-16 rounded-2xl bg-purple-100 text-purple-600 flex items-center justify-center mb-4 group-hover:scale-110 smooth-transition shadow-sm">
-                        <i data-lucide="award" class="w-8 h-8" stroke-width="1.5"></i>
+                    <div class="folder-body">
+                        <!-- Icône en transparence sur le dossier -->
+                        <i data-lucide="book-open" class="folder-watermark" stroke-width="1.3"></i>
+
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-5">
+                                <span
+                                    class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
+                                    <i data-lucide="book-open" class="w-5 h-5 text-white" stroke-width="2"></i>
+                                </span>
+                                <span
+                                    class="px-2.5 py-1 rounded-full bg-black/15 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-white/95"
+                                    data-compteur="L1">
+                                    Tronc commun
+                                </span>
+                            </div>
+
+                            <h3 class="font-display text-2xl font-extrabold tracking-tight text-white mb-2">
+                                Licence 1
+                            </h3>
+                            <p class="text-sm text-blue-50/90 leading-relaxed mb-6">
+                                Découvrez les bases fondamentales. Algorithmique, architecture, bases de données, etc.
+                            </p>
+
+                            <div
+                                class="mt-auto pt-3 border-t border-white/15 flex items-center justify-between text-sm font-semibold text-white">
+                                <span>Ouvrir le dossier</span>
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/15 group-hover:bg-white group-hover:text-blue-600 flex items-center justify-center smooth-transition">
+                                    <i data-lucide="arrow-right"
+                                        class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                        </div>
                     </div>
-                    <h3 class="text-xl font-bold text-brand-dark mb-2">Licence 3</h3>
-                    <p class="text-sm text-brand-gray mb-3">
-                        Spécialisation et professionnalisation. Projets, ingénierie logicielle, sécurité.
-                    </p>
-                    <p class="text-xs text-brand-gray mb-4" data-compteur="L3">&nbsp;</p>
-                    <span class="mt-auto inline-flex items-center text-purple-600 text-sm font-semibold gap-1 group-hover:gap-2 smooth-transition">
-                        Explorer <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+
+                <!-- DOSSIER LICENCE 2 (ÉMERAUDE) -->
+                <a href="l2.html" class="folder-card folder-l2 group focus-ring rounded-2xl">
+                    <div class="folder-tab" style="background: var(--folder-back);">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-200"></span>
+                        <span>Dossier L2</span>
+                    </div>
+                    <div class="folder-paper-back" aria-hidden="true"></div>
+                    <div class="folder-paper" aria-hidden="true"></div>
+
+                    <div class="folder-body">
+                        <!-- Icône en transparence sur le dossier -->
+                        <i data-lucide="code" class="folder-watermark" stroke-width="1.3"></i>
+
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-5">
+                                <span
+                                    class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
+                                    <i data-lucide="code" class="w-5 h-5 text-white" stroke-width="2"></i>
+                                </span>
+                                <span
+                                    class="px-2.5 py-1 rounded-full bg-black/15 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-white/95"
+                                    data-compteur="L2">
+                                    Approfondissement
+                                </span>
+                            </div>
+
+                            <h3 class="font-display text-2xl font-extrabold tracking-tight text-white mb-2">
+                                Licence 2
+                            </h3>
+                            <p class="text-sm text-emerald-50/90 leading-relaxed mb-6">
+                                Approfondissement des concepts. Programmation avancée, systèmes, réseau étendu.
+                            </p>
+
+                            <div
+                                class="mt-auto pt-3 border-t border-white/15 flex items-center justify-between text-sm font-semibold text-white">
+                                <span>Ouvrir le dossier</span>
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/15 group-hover:bg-white group-hover:text-emerald-600 flex items-center justify-center smooth-transition">
+                                    <i data-lucide="arrow-right"
+                                        class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+                <!-- DOSSIER LICENCE 3 (VIOLET) -->
+                <a href="l3.html"
+                    class="folder-card folder-l3 group focus-ring rounded-2xl sm:col-span-2 lg:col-span-1">
+                    <div class="folder-tab" style="background: var(--folder-back);">
+                        <span class="w-1.5 h-1.5 rounded-full bg-violet-200"></span>
+                        <span>Dossier L3</span>
+                    </div>
+                    <div class="folder-paper-back" aria-hidden="true"></div>
+                    <div class="folder-paper" aria-hidden="true"></div>
+
+                    <div class="folder-body">
+                        <!-- Icône en transparence sur le dossier -->
+                        <i data-lucide="award" class="folder-watermark" stroke-width="1.3"></i>
+
+                        <div class="relative z-10 flex flex-col h-full">
+                            <div class="flex items-center justify-between mb-5">
+                                <span
+                                    class="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner">
+                                    <i data-lucide="award" class="w-5 h-5 text-white" stroke-width="2"></i>
+                                </span>
+                                <span
+                                    class="px-2.5 py-1 rounded-full bg-black/15 backdrop-blur-sm border border-white/15 text-[11px] font-semibold text-white/95"
+                                    data-compteur="L3">
+                                    Spécialisation
+                                </span>
+                            </div>
+
+                            <h3 class="font-display text-2xl font-extrabold tracking-tight text-white mb-2">
+                                Licence 3
+                            </h3>
+                            <p class="text-sm text-violet-50/90 leading-relaxed mb-6">
+                                Spécialisation et professionnalisation. Projets, ingénierie logicielle, sécurité.
+                            </p>
+
+                            <div
+                                class="mt-auto pt-3 border-t border-white/15 flex items-center justify-between text-sm font-semibold text-white">
+                                <span>Ouvrir le dossier</span>
+                                <span
+                                    class="w-8 h-8 rounded-full bg-white/15 group-hover:bg-white group-hover:text-violet-600 flex items-center justify-center smooth-transition">
+                                    <i data-lucide="arrow-right"
+                                        class="w-4 h-4"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+
+        <!-- =========================================================
+             S'ENTRAÎNER : MINI-QUIZ DE RÉVISION (assets/quiz.js)
+             ========================================================= -->
+        <section class="w-full mt-12 sm:mt-14" aria-labelledby="titre-quiz">
+            <div
+                class="bg-white border border-slate-200/90 rounded-2xl shadow-sm p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center gap-5">
+                <div class="flex items-start gap-4 flex-1 min-w-0">
+                    <span
+                        class="w-11 h-11 shrink-0 rounded-xl bg-brand-dark text-white flex items-center justify-center">
+                        <i data-lucide="list-checks" class="w-5 h-5" stroke-width="2"></i>
                     </span>
+                    <div class="min-w-0">
+                        <h2 id="titre-quiz" class="font-display text-lg sm:text-xl font-bold text-brand-dark">
+                            S'entraîner avec les mini-quiz</h2>
+                        <p class="text-sm text-slate-500 mt-1 leading-relaxed">
+                            QCM corrigés à chaque réponse et cartes mémo, matière par matière, pour vérifier vos
+                            acquis avant un contrôle. <span data-quiz-total></span>
+                        </p>
+                    </div>
                 </div>
-            </a>
+                <div class="grid grid-cols-3 gap-2 shrink-0">
+                    <a href="l1.html#quiz" data-quiz-niveau="L1"
+                        class="flex flex-col items-center justify-center text-center rounded-xl border border-blue-100 bg-blue-50 hover:bg-blue-100 hover:border-blue-200 text-blue-700 px-4 py-2.5 smooth-transition focus-ring">
+                        <span class="text-sm font-bold">Quiz L1</span>
+                        <span class="text-[11px] font-medium text-blue-600/80" data-quiz-nb>Licence 1</span>
+                    </a>
+                    <a href="l2.html#quiz" data-quiz-niveau="L2"
+                        class="flex flex-col items-center justify-center text-center rounded-xl border border-emerald-100 bg-emerald-50 hover:bg-emerald-100 hover:border-emerald-200 text-emerald-700 px-4 py-2.5 smooth-transition focus-ring">
+                        <span class="text-sm font-bold">Quiz L2</span>
+                        <span class="text-[11px] font-medium text-emerald-600/80" data-quiz-nb>Licence 2</span>
+                    </a>
+                    <a href="l3.html#quiz" data-quiz-niveau="L3"
+                        class="flex flex-col items-center justify-center text-center rounded-xl border border-violet-100 bg-violet-50 hover:bg-violet-100 hover:border-violet-200 text-violet-700 px-4 py-2.5 smooth-transition focus-ring">
+                        <span class="text-sm font-bold">Quiz L3</span>
+                        <span class="text-[11px] font-medium text-violet-600/80" data-quiz-nb>Licence 3</span>
+                    </a>
+                </div>
+            </div>
+        </section>
 
-        </div>
+        <!-- =========================================================
+             COMMENT ÇA MARCHE (ÉTAPES ÉPURÉES)
+             ========================================================= -->
+        <section class="w-full mt-14 sm:mt-16" aria-label="Comment ça marche">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div
+                    class="group flex items-start gap-3.5 p-5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl shadow-sm hover:border-blue-200 hover:shadow-md smooth-transition">
+                    <div
+                        class="w-10 h-10 shrink-0 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                        <i data-lucide="search" class="w-4 h-4" stroke-width="2"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">01</span>
+                            <p class="text-sm font-bold text-brand-dark">Cherchez</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Par matière, année académique, type
+                            d'épreuve ou groupe.</p>
+                    </div>
+                </div>
 
-        <!-- Comment ça marche -->
-        <div class="w-full mt-12 sm:mt-16 grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div class="flex items-start gap-3 p-4 bg-white/70 border border-brand-border rounded-xl">
-                <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="search" class="w-4 h-4"></i></div>
-                <div><p class="text-sm font-semibold text-brand-dark">Cherchez</p><p class="text-xs text-brand-gray mt-0.5">Par matière, année académique, type d'épreuve ou groupe.</p></div>
+                <div
+                    class="group flex items-start gap-3.5 p-5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl shadow-sm hover:border-emerald-200 hover:shadow-md smooth-transition">
+                    <div
+                        class="w-10 h-10 shrink-0 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">
+                        <i data-lucide="eye" class="w-4 h-4" stroke-width="2"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded">02</span>
+                            <p class="text-sm font-bold text-brand-dark">Consultez</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Aperçu direct des PDF, documents Word
+                            et photos d'épreuves.</p>
+                    </div>
+                </div>
+
+                <div
+                    class="group flex items-start gap-3.5 p-5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl shadow-sm hover:border-violet-200 hover:shadow-md smooth-transition">
+                    <div
+                        class="w-10 h-10 shrink-0 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center font-bold">
+                        <i data-lucide="download" class="w-4 h-4" stroke-width="2"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider text-violet-600 bg-violet-50 px-1.5 py-0.5 rounded">03</span>
+                            <p class="text-sm font-bold text-brand-dark">Téléchargez</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Gratuitement, en PDF ou au format
+                            d'origine, pour réviser hors ligne.</p>
+                    </div>
+                </div>
+
+                <div
+                    class="group flex items-start gap-3.5 p-5 bg-white/85 backdrop-blur-sm border border-slate-200/80 rounded-2xl shadow-sm hover:border-amber-200 hover:shadow-md smooth-transition">
+                    <div
+                        class="w-10 h-10 shrink-0 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center font-bold">
+                        <i data-lucide="list-checks" class="w-4 h-4" stroke-width="2"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span
+                                class="text-[10px] font-bold uppercase tracking-wider text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded">04</span>
+                            <p class="text-sm font-bold text-brand-dark">Révisez</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Mini-quiz corrigés et cartes mémo
+                            pour vérifier vos acquis.</p>
+                    </div>
+                </div>
             </div>
-            <div class="flex items-start gap-3 p-4 bg-white/70 border border-brand-border rounded-xl">
-                <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="eye" class="w-4 h-4"></i></div>
-                <div><p class="text-sm font-semibold text-brand-dark">Consultez</p><p class="text-xs text-brand-gray mt-0.5">Aperçu direct des PDF, documents Word et photos d'épreuves.</p></div>
-            </div>
-            <div class="flex items-start gap-3 p-4 bg-white/70 border border-brand-border rounded-xl">
-                <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center"><i data-lucide="download" class="w-4 h-4"></i></div>
-                <div><p class="text-sm font-semibold text-brand-dark">Téléchargez</p><p class="text-xs text-brand-gray mt-0.5">Gratuitement, en PDF ou au format d'origine, pour réviser hors ligne.</p></div>
-            </div>
-        </div>
+        </section>
 
     </main>
 
-    <footer class="w-full mt-auto border-t border-slate-100 py-6">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-brand-gray">
-            <div class="flex items-center gap-1">
-                Créé avec <i data-lucide="heart" class="w-3.5 h-3.5 text-brand-red fill-brand-red mx-1" stroke-width="0"></i> pour les étudiants de l'ESGIS
+    <!-- =========================================================
+         PIED DE PAGE
+         ========================================================= -->
+    <footer class="w-full mt-auto border-t border-slate-200/80 bg-white/60 backdrop-blur-sm py-6">
+        <div
+            class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-brand-red"></span>
+                <span>Créé par les apprenants du G3-L2-IRT pour les étudiants de l'ESGIS</span>
             </div>
-            <div class="flex items-center gap-4">
-                <a data-lien="soumission" target="_blank" rel="noopener" class="hover:text-brand-dark smooth-transition">Nous contacter</a>
-                <a href="#" data-modale="confidentialite" class="hover:text-brand-dark smooth-transition">Confidentialité</a>
+            <div class="flex items-center gap-5 font-medium">
+                <a data-lien="soumission" target="_blank" rel="noopener"
+                    class="hover:text-brand-dark smooth-transition">Nous contacter</a>
+                <a href="#" data-modale="confidentialite"
+                    class="hover:text-brand-dark smooth-transition">Confidentialité</a>
             </div>
         </div>
     </footer>
 
+    <!-- Scripts applicatifs existants -->
     <script src="assets/catalogue.js"></script>
     <script src="assets/contenus.js"></script>
+    <script src="assets/quiz-questions.js"></script>
+    <script src="assets/quiz.js"></script>
     <script src="assets/app.js"></script>
+
+    <!-- Initialisation des icônes Lucide + interactions UX locales -->
+    <script>
+        (function () {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+
+                // Raccourci clavier "/" pour focaliser la barre de recherche
+                const searchInput = document.getElementById('recherche');
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === '/' && document.activeElement !== searchInput &&
+                        !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+                        e.preventDefault();
+                        if (searchInput) searchInput.focus();
+                    }
+                });
+
+                // Gestion visuelle de l'état actif des onglets (synchronisé avec aria-pressed)
+                const tabs = document.querySelectorAll('.filter-tab[data-famille]');
+                tabs.forEach(function (tab) {
+                    tab.addEventListener('click', function () {
+                        tabs.forEach(function (t) { t.setAttribute('aria-pressed', 'false'); });
+                        tab.setAttribute('aria-pressed', 'true');
+                    });
+                });
+            } catch (err) {
+                console.error('Erreur initialisation UI:', err);
+            }
+        })();
+    </script>
 </body>
+
 </html>

@@ -7,6 +7,7 @@
     const CAT = window.CATALOGUE || { ressources: [], niveaux: {} };
     const CONT = window.CONTENUS || { recaps: {}, corriges: {} };
     const SITE = window.SITE || {};
+    const QZ = window.QUIZ_QUESTIONS || {};   /* mini-quiz : assets/quiz-questions.js */
     const RES = CAT.ressources;
     const NIV = CAT.niveaux;
 
@@ -30,7 +31,7 @@
     const NIVEAUX = {
         L1: { nom: 'Licence 1', page: 'l1.html', couleur: 'blue' },
         L2: { nom: 'Licence 2', page: 'l2.html', couleur: 'emerald' },
-        L3: { nom: 'Licence 3', page: 'l3.html', couleur: 'purple' },
+        L3: { nom: 'Licence 3', page: 'l3.html', couleur: 'violet' },
     };
 
     const FORMATS = {
@@ -72,6 +73,7 @@
         { id: 'td', label: 'TD & TP', icone: 'pencil-line', types: ['td', 'tp'] },
         { id: 'corriges', label: 'Corrigés', icone: 'file-check-2', types: ['corrige'] },
         { id: 'recap', label: 'Récap', icone: 'sparkles', types: [] },
+        { id: 'quiz', label: 'Quiz', icone: 'list-checks', types: [] },
     ];
     /* Filtres simplifiés de l'accueil */
     const FAMILLES = { epreuve: ['epreuve', 'photos'], cours: ['cours', 'fiche', 'notes', 'video', 'expose'], td: ['td', 'tp'], corrige: ['corrige'] };
@@ -150,6 +152,7 @@
         return {
             total: l.length, epreuves: n(['epreuve', 'photos']), cours: n(ONGLETS[1].types), td: n(['td', 'tp']), corriges,
             recap: !!(CONT.recaps && CONT.recaps[id]),
+            quiz: (QZ[id] || []).length,
             de: annees.length ? Math.min(...annees) : null, a: annees.length ? Math.max(...annees) + 1 : null,
         };
     }
@@ -161,22 +164,22 @@
         let html = '';
         const corrige = CORR[r.id];
         if (corrige) {
-            html += `<button type="button" data-corrige="${r.id}" class="text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded smooth-transition focus-ring" title="Voir le corrigé proposé">
+            html += `<button type="button" data-corrige="${r.id}" class="text-emerald-700 hover:text-emerald-800 bg-emerald-50 hover:bg-emerald-100 text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-lg smooth-transition focus-ring" title="Voir le corrigé proposé">
                 <i data-lucide="check-check" class="w-3.5 h-3.5"></i>Corrigé</button>`;
         }
         if (r.album) {
-            return html + `<button type="button" data-album="${r.id}" class="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded smooth-transition focus-ring" aria-label="Voir les ${r.fichiers.length} images">
+            return html + `<button type="button" data-album="${r.id}" class="text-blue-600 hover:text-blue-700 text-xs font-medium flex items-center gap-1 bg-blue-50 hover:bg-blue-100 px-2.5 py-1.5 rounded-lg smooth-transition focus-ring" aria-label="Voir les ${r.fichiers.length} images">
                 <i data-lucide="images" class="w-3.5 h-3.5"></i>Voir <span class="text-blue-400">${r.fichiers.length}</span></button>`;
         }
         const f = fmt(r.fichiers[0].e);
         if (f.apercu) {
-            html += `<button type="button" data-apercu="${r.id}" class="text-slate-600 hover:text-brand-dark bg-slate-100 hover:bg-slate-200 text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded smooth-transition focus-ring" aria-label="Aperçu de ${esc(r.titre)}">
+            html += `<button type="button" data-apercu="${r.id}" class="text-slate-600 hover:text-brand-dark bg-slate-100 hover:bg-slate-200 text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-lg smooth-transition focus-ring" aria-label="Aperçu de ${esc(r.titre)}">
                 <i data-lucide="eye" class="w-3.5 h-3.5"></i>Aperçu</button>`;
         }
         r.fichiers.forEach((fi, i) => {
             const ff = fmt(fi.e);
             const style = i === 0 ? 'text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100' : 'text-slate-600 hover:text-slate-800 bg-white border border-brand-border hover:bg-slate-50';
-            html += `<a href="${urlDe(fi.p)}" download="${esc(nomFichier(fi.p))}" class="${style} text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded smooth-transition focus-ring" title="Télécharger (${ff.label}, ${taille(fi.s)})" aria-label="Télécharger ${esc(r.titre)} en ${ff.label}">
+            html += `<a href="${urlDe(fi.p)}" download="${esc(nomFichier(fi.p))}" class="${style} text-xs font-medium flex items-center gap-1 px-2.5 py-1.5 rounded-lg smooth-transition focus-ring" title="Télécharger (${ff.label}, ${taille(fi.s)})" aria-label="Télécharger ${esc(r.titre)} en ${ff.label}">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>${ff.label}</a>`;
         });
         return html;
@@ -212,11 +215,11 @@
     }
 
     function vide(titre, texte, icone = 'inbox', cta = true) {
-        return `<div class="bg-white border border-dashed border-brand-border rounded-xl p-8 sm:p-10 text-center">
+        return `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-10 text-center">
             <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="${icone}" class="w-6 h-6"></i></div>
             <p class="font-semibold text-brand-dark mb-1">${titre}</p>
             <p class="text-sm text-brand-gray mb-4 max-w-md mx-auto">${texte}</p>
-            ${cta ? '<button type="button" data-modale="soumettre" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded smooth-transition"><i data-lucide="plus" class="w-4 h-4"></i>Partager un document</button>' : ''}
+            ${cta ? '<button type="button" data-modale="soumettre" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded-xl smooth-transition"><i data-lucide="plus" class="w-4 h-4"></i>Partager un document</button>' : ''}
         </div>`;
     }
 
@@ -233,16 +236,16 @@
         d = document.createElement('dialog');
         d.id = 'apercu';
         d.setAttribute('aria-labelledby', 'apercu-titre');
-        d.innerHTML = `<div class="bg-white w-screen h-[100dvh] md:w-[min(64rem,92vw)] md:h-[88vh] md:rounded-xl overflow-hidden flex flex-col shadow-2xl">
+        d.innerHTML = `<div class="bg-white w-screen h-[100dvh] md:w-[min(64rem,92vw)] md:h-[88vh] md:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
             <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-brand-border bg-slate-50">
                 <div class="min-w-0">
                     <p id="apercu-titre" class="font-semibold text-sm text-brand-dark truncate"></p>
                     <p id="apercu-sous" class="text-xs text-brand-gray truncate"></p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0">
-                    <a id="apercu-onglet" target="_blank" rel="noopener" class="hidden sm:flex text-slate-500 hover:text-brand-dark hover:bg-slate-100 p-2 rounded smooth-transition focus-ring" title="Ouvrir dans un nouvel onglet"><i data-lucide="external-link" class="w-4 h-4"></i></a>
-                    <a id="apercu-dl" class="bg-brand-dark hover:bg-slate-800 text-white text-xs font-medium py-2 px-3 rounded flex items-center gap-1.5 smooth-transition focus-ring"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Télécharger</span></a>
-                    <button type="button" data-fermer class="text-slate-500 hover:text-brand-dark hover:bg-slate-100 p-2 rounded smooth-transition focus-ring" aria-label="Fermer"><i data-lucide="x" class="w-5 h-5"></i></button>
+                    <a id="apercu-onglet" target="_blank" rel="noopener" class="hidden sm:flex text-slate-500 hover:text-brand-dark hover:bg-slate-100 p-2 rounded-lg smooth-transition focus-ring" title="Ouvrir dans un nouvel onglet"><i data-lucide="external-link" class="w-4 h-4"></i></a>
+                    <a id="apercu-dl" class="bg-brand-dark hover:bg-slate-800 text-white text-xs font-medium py-2 px-3 rounded-lg flex items-center gap-1.5 smooth-transition focus-ring"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>Télécharger</span></a>
+                    <button type="button" data-fermer class="text-slate-500 hover:text-brand-dark hover:bg-slate-100 p-2 rounded-lg smooth-transition focus-ring" aria-label="Fermer"><i data-lucide="x" class="w-5 h-5"></i></button>
                 </div>
             </div>
             <div id="apercu-corps" class="relative flex-1 bg-slate-100 overflow-auto flex items-center justify-center"></div>
@@ -290,7 +293,7 @@
                 <p class="font-semibold text-brand-dark mb-1">Aperçu indisponible hors ligne</p>
                 <p class="text-sm text-brand-gray mb-2">L'aperçu des fichiers ${esc(f.label)} fonctionne une fois le site publié. Vous pouvez le télécharger dès maintenant.</p>
                 ${r.extrait ? `<p class="text-xs text-slate-500 italic bg-white rounded-lg p-3 mb-5 text-left">« ${esc(r.extrait)} »</p>` : ''}
-                <a href="${href}" download="${esc(nomFichier(fichier.p))}" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded smooth-transition"><i data-lucide="download" class="w-4 h-4"></i>Télécharger (${taille(fichier.s)})</a>
+                <a href="${href}" download="${esc(nomFichier(fichier.p))}" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded-xl smooth-transition"><i data-lucide="download" class="w-4 h-4"></i>Télécharger (${taille(fichier.s)})</a>
             </div>`;
         }
         if (!d.open) { d.showModal(); document.body.classList.add('modal-open'); }
@@ -342,7 +345,7 @@
             });
             d.addEventListener('close', () => document.body.classList.remove('modal-open'));
         }
-        d.innerHTML = `<div class="bg-white w-screen h-[100dvh] md:w-[min(52rem,92vw)] md:h-auto md:max-h-[88vh] md:rounded-xl overflow-hidden flex flex-col shadow-2xl">
+        d.innerHTML = `<div class="bg-white w-screen h-[100dvh] md:w-[min(52rem,92vw)] md:h-auto md:max-h-[88vh] md:rounded-2xl overflow-hidden flex flex-col shadow-2xl">
             <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-brand-border bg-emerald-50/60">
                 <div class="min-w-0">
                     <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">Corrigé proposé</p>
@@ -387,7 +390,7 @@
     /* Modales communes */
     const MODALES = `
     <dialog id="soumettre" aria-labelledby="soumettre-titre">
-        <div class="bg-white w-[min(30rem,calc(100vw-2rem))] rounded-xl shadow-2xl overflow-hidden">
+        <div class="bg-white w-[min(30rem,calc(100vw-2rem))] rounded-2xl shadow-2xl overflow-hidden">
             <div class="p-5 border-b border-brand-border bg-slate-50 flex items-start justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 rounded-lg bg-brand-dark text-white flex items-center justify-center"><i data-lucide="upload" class="w-5 h-5"></i></div>
@@ -405,13 +408,13 @@
                 <p class="text-xs text-brand-gray bg-slate-50 border border-brand-border rounded p-3">Pas de copies notées ni de listes d'étudiants : seuls les sujets et supports de cours sont publiés.</p>
             </div>
             <div class="p-5 pt-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
-                <button type="button" data-fermer class="bg-white border border-brand-border text-slate-600 hover:bg-slate-50 text-sm font-medium py-2 px-4 rounded smooth-transition">Plus tard</button>
-                <a data-lien="soumission" target="_blank" rel="noopener" class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded flex items-center justify-center gap-2 smooth-transition"><i data-lucide="send" class="w-4 h-4"></i>Envoyer le document</a>
+                <button type="button" data-fermer class="bg-white border border-brand-border text-slate-600 hover:bg-slate-50 text-sm font-medium py-2 px-4 rounded-xl smooth-transition">Plus tard</button>
+                <a data-lien="soumission" target="_blank" rel="noopener" class="bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded-xl flex items-center justify-center gap-2 smooth-transition"><i data-lucide="send" class="w-4 h-4"></i>Envoyer le document</a>
             </div>
         </div>
     </dialog>
     <dialog id="confidentialite" aria-labelledby="conf-titre">
-        <div class="bg-white w-[min(30rem,calc(100vw-2rem))] rounded-xl shadow-2xl p-5 text-sm text-slate-600 space-y-3">
+        <div class="bg-white w-[min(30rem,calc(100vw-2rem))] rounded-2xl shadow-2xl p-5 text-sm text-slate-600 space-y-3">
             <div class="flex items-start justify-between gap-3">
                 <h2 id="conf-titre" class="font-bold text-brand-dark text-base">Confidentialité</h2>
                 <button type="button" data-fermer class="text-slate-400 hover:text-brand-dark p-1 rounded focus-ring" aria-label="Fermer"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -424,6 +427,33 @@
     document.body.insertAdjacentHTML('beforeend', MODALES);
     $$('[data-lien="soumission"]').forEach((a) => { a.href = SITE.lienSoumission || SITE.depot || '#'; });
     $$('[data-lien="mentor"]').forEach((a) => { a.href = SITE.lienMentor || SITE.depot || '#'; });
+
+    /* Hauteur de l'en-tête collant : place la barre d'onglets et les ancres juste en dessous */
+    const entete = $('body > header');
+    if (entete) {
+        const majEntete = () => document.documentElement.style.setProperty('--entete-h', entete.offsetHeight + 'px');
+        majEntete();
+        if (window.ResizeObserver) new ResizeObserver(majEntete).observe(entete);
+        else window.addEventListener('resize', majEntete);
+    }
+
+    /* Mini-quiz : questions d'une matière (marquées de leur matière) et liens de contribution */
+    const questionsDe = (id) => (QZ[id] || []).map((q) => Object.assign({ _m: id }, q));
+    const lienQuestion = SITE.lienQuestion || (SITE.depot ? SITE.depot + '/issues/new?title=' + encodeURIComponent('[Quiz] ') : '');
+    function signalerQuestion(q) {
+        if (!SITE.depot) return '';
+        const m = MAT[q._m];
+        const corps = `Matière : ${m ? m.nom + ' (' + m.niveau + ')' : ''}\nQuestion : ${q.q}\nRéponse donnée comme bonne : ${q.r[q.ok]}\n\nProblème constaté :\n`;
+        return SITE.depot + '/issues/new?title=' + encodeURIComponent('[Quiz] Erreur — ' + (m ? nomCourt(m) : 'question')) + '&body=' + encodeURIComponent(corps);
+    }
+    function videQuiz() {
+        return `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-8 sm:p-10 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3"><i data-lucide="list-checks" class="w-6 h-6"></i></div>
+            <p class="font-semibold text-brand-dark mb-1">Quiz en préparation</p>
+            <p class="text-sm text-brand-gray mb-4 max-w-md mx-auto">Il n'y a pas encore de questions ici. Proposez les vôtres : elles serviront à toute la promotion.</p>
+            ${lienQuestion ? `<a href="${esc(lienQuestion)}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-medium py-2 px-4 rounded-xl smooth-transition"><i data-lucide="plus" class="w-4 h-4"></i>Proposer une question</a>` : ''}
+        </div>`;
+    }
     document.addEventListener('click', (e) => {
         const b = e.target.closest('[data-modale]');
         if (!b) return;
@@ -455,10 +485,27 @@
             if (!el) return;
             const nbMat = ((NIV[n] || {}).matieres || []).filter((m) => !m.id.endsWith('-autres')).length;
             const nbDoc = RES.filter((r) => r.niveau === n).length;
-            el.innerHTML = nbDoc ? `<span class="font-semibold text-brand-dark">${nbMat}</span> matières · <span class="font-semibold text-brand-dark">${nbDoc}</span> documents` : 'Bientôt disponible';
+            el.innerHTML = nbDoc ? `<span class="font-bold">${nbMat}</span> matières · <span class="font-bold">${nbDoc}</span> documents` : 'Bientôt disponible';
         });
         const total = $('[data-total]');
         if (total) total.textContent = RES.length;
+
+        /* Mini-quiz : nombre de questions par niveau (lien désactivé s'il n'y en a pas) */
+        let totalQuiz = 0;
+        Object.keys(NIVEAUX).forEach((n) => {
+            const nb = ((NIV[n] || {}).matieres || []).reduce((s, m) => s + (QZ[m.id] || []).length, 0);
+            totalQuiz += nb;
+            const lienQuiz = $(`[data-quiz-niveau="${n}"]`);
+            if (!lienQuiz) return;
+            const etiquette = lienQuiz.querySelector('[data-quiz-nb]');
+            if (nb && window.Quiz) { if (etiquette) etiquette.textContent = pluriel(nb, 'question'); return; }
+            lienQuiz.removeAttribute('href');
+            lienQuiz.setAttribute('aria-disabled', 'true');
+            lienQuiz.classList.add('opacity-60', 'pointer-events-none');
+            if (etiquette) etiquette.textContent = 'Bientôt';
+        });
+        const totalQ = $('[data-quiz-total]');
+        if (totalQ && totalQuiz && window.Quiz) totalQ.textContent = `Déjà ${pluriel(totalQuiz, 'question')} disponibles.`;
 
         function rendre() {
             const q = champ.value.trim();
@@ -478,7 +525,7 @@
                     <span class="w-6 h-6 rounded bg-${m.couleur}-100 text-${m.couleur}-600 flex items-center justify-center"><i data-lucide="${m.icone}" class="w-3.5 h-3.5"></i></span>
                     <span class="font-medium text-brand-dark">${surligner(nomCourt(m), q)}</span><span class="text-xs text-slate-400">${m.niveau}</span></a>`).join('')}</div></div>` : '';
             zone.innerHTML = blocMats + (liste.length ? `
-                <div class="bg-white border border-brand-border rounded-xl overflow-hidden shadow-sm">
+                <div class="bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm">
                     <div class="px-4 py-3 border-b border-brand-border bg-slate-50 flex items-center justify-between gap-2">
                         <p class="text-sm font-semibold text-brand-dark" aria-live="polite">${pluriel(liste.length, 'document')}${q ? ` pour « ${esc(q)} »` : ''}</p>
                         ${liste.length > MAX ? `<span class="text-xs text-brand-gray">${MAX} premiers affichés</span>` : ''}
@@ -514,7 +561,7 @@
 
         const route = () => {
             const p = new URLSearchParams(location.hash.slice(1));
-            return { m: p.get('m'), o: p.get('o') };
+            return { m: p.get('m'), o: p.get('o'), quiz: p.has('quiz') };
         };
         const lien = (m, o) => '#m=' + encodeURIComponent(m) + (o ? '&o=' + o : '');
 
@@ -522,7 +569,8 @@
 
         function afficher() {
             const r = route();
-            if (r.m && MAT[r.m] && MAT[r.m].niveau === niveau) vueMatiere(r.m, r.o);
+            if (r.quiz) vueQuiz();
+            else if (r.m && MAT[r.m] && MAT[r.m].niveau === niveau) vueMatiere(r.m, r.o);
             else vueNiveau();
             icones();
         }
@@ -532,22 +580,26 @@
             const s = stats(m.id);
             const c = m.couleur || 'slate';
             const badges = [];
-            if (s.epreuves) badges.push(`<span class="px-2 py-0.5 rounded bg-red-50 text-red-600 font-medium">${pluriel(s.epreuves, 'épreuve')}</span>`);
-            if (s.cours) badges.push(`<span class="px-2 py-0.5 rounded bg-blue-50 text-blue-600 font-medium">${s.cours} cours</span>`);
-            if (s.td) badges.push(`<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">${s.td} TD/TP</span>`);
-            if (s.corriges) badges.push(`<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">${pluriel(s.corriges, 'corrigé')}</span>`);
-            if (s.recap) badges.push(`<span class="px-2 py-0.5 rounded bg-violet-50 text-violet-700 font-medium inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3"></i>Récap</span>`);
+            if (s.epreuves) badges.push(`<span class="px-2 py-0.5 rounded-md bg-red-50 text-red-600 font-medium">${pluriel(s.epreuves, 'épreuve')}</span>`);
+            if (s.cours) badges.push(`<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-600 font-medium">${s.cours} cours</span>`);
+            if (s.td) badges.push(`<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-700 font-medium">${s.td} TD/TP</span>`);
+            if (s.corriges) badges.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">${pluriel(s.corriges, 'corrigé')}</span>`);
+            if (s.recap) badges.push(`<span class="px-2 py-0.5 rounded-md bg-violet-50 text-violet-700 font-medium inline-flex items-center gap-1"><i data-lucide="sparkles" class="w-3 h-3"></i>Récap</span>`);
+            if (s.quiz) {
+                const b = window.Quiz ? window.Quiz.meilleur(m.id) : null;
+                badges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-medium inline-flex items-center gap-1"><i data-lucide="list-checks" class="w-3 h-3"></i>Quiz${b ? ' · ' + b.pct + ' %' : ''}</span>`);
+            }
             const infos = [];
             if (m.parcours && m.parcours.length < 3) infos.push('Parcours ' + m.parcours.join(', '));
             if (s.de) infos.push(s.de === s.a - 1 ? `${s.de}-${s.a}` : `${s.de} → ${s.a}`);
-            return `<a href="${lien(m.id)}" class="group flex flex-col bg-white border border-brand-border rounded-xl p-4 hover:border-${c}-300 hover:shadow-md hover:-translate-y-0.5 smooth-transition focus-ring ${s.total ? '' : 'opacity-70'}">
+            return `<a href="${lien(m.id)}" class="group flex flex-col bg-white border border-slate-200/90 rounded-2xl p-4 shadow-sm hover:border-${c}-300 hover:shadow-md smooth-transition focus-ring ${s.total || s.quiz ? '' : 'opacity-70'}">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 shrink-0 rounded-lg bg-${c}-100 text-${c}-600 flex items-center justify-center group-hover:scale-105 smooth-transition"><i data-lucide="${m.icone}" class="w-5 h-5"></i></div>
+                    <div class="w-10 h-10 shrink-0 rounded-xl bg-${c}-50 text-${c}-600 flex items-center justify-center"><i data-lucide="${m.icone}" class="w-5 h-5"></i></div>
                     <div class="min-w-0 flex-1">
-                        <h3 class="font-semibold text-[15px] text-brand-dark leading-snug">${esc(nomCourt(m))}</h3>
+                        <h3 class="font-display font-bold text-[15px] text-brand-dark leading-snug">${esc(nomCourt(m))}</h3>
                         <p class="text-[11px] text-brand-gray mt-0.5">${infos.length ? esc(infos.join(' · ')) : (s.total ? pluriel(s.total, 'document') : 'Aucun document pour l\'instant')}</p>
                     </div>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-slate-500 group-hover:translate-x-0.5 smooth-transition mt-1 shrink-0"></i>
+                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 group-hover:text-slate-500 smooth-transition mt-1 shrink-0"></i>
                 </div>
                 ${badges.length ? `<div class="mt-3 flex flex-wrap gap-1.5 text-[11px]">${badges.join('')}</div>` : ''}
             </a>`;
@@ -563,20 +615,38 @@
         }
 
         function vueNiveau() {
-            document.title = `${niv.nom || NIVEAUX[niveau].nom} — matières et épreuves | ESGIS Ressources`;
+            const nomNiv = niv.nom || NIVEAUX[niveau].nom;
+            document.title = `${nomNiv} — matières et épreuves | ESGIS Ressources`;
             const total = RES.filter((r) => r.niveau === niveau).length;
+            const nbMats = niv.matieres.filter((m) => !m.id.endsWith('-autres')).length;
             const c = NIVEAUX[niveau].couleur;
             const aSemestres = niv.groupes.some((g) => g.semestre);
             const outils = aSemestres ? `
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
-                    <div class="inline-flex bg-slate-100 rounded-lg p-1 text-xs font-semibold w-full sm:w-auto" role="tablist" aria-label="Semestre">
-                        ${[['tous', 'Toute l\'année'], ['S3', 'Semestre 3'], ['S4', 'Semestre 4']].map(([v, l]) => `<button type="button" role="tab" data-semestre="${v}" aria-selected="${etat.semestre === v}" class="flex-1 sm:flex-none px-3 py-2 rounded-md smooth-transition ${etat.semestre === v ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500 hover:text-brand-dark'}">${l}</button>`).join('')}
+                    <div class="inline-flex bg-slate-100 rounded-xl p-1 text-xs font-semibold w-full sm:w-auto" role="tablist" aria-label="Semestre">
+                        ${[['tous', 'Toute l\'année'], ['S3', 'Semestre 3'], ['S4', 'Semestre 4']].map(([v, l]) => `<button type="button" role="tab" data-semestre="${v}" aria-selected="${etat.semestre === v}" class="flex-1 sm:flex-none px-3 py-2 rounded-lg smooth-transition ${etat.semestre === v ? 'bg-white text-brand-dark shadow-sm' : 'text-slate-500 hover:text-brand-dark'}">${l}</button>`).join('')}
                     </div>
                     ${niv.parcours ? `<div class="flex items-center gap-2 scroll-x">
                         <span class="text-xs text-brand-gray shrink-0">Parcours</span>
-                        ${[['tous', 'Tous']].concat(Object.keys(niv.parcours).map((k) => [k, k])).map(([v, l]) => `<button type="button" data-parcours="${v}" title="${esc(v === 'tous' ? 'Tous les parcours' : niv.parcours[v])}" aria-pressed="${etat.parcours === v}" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded border smooth-transition ${etat.parcours === v ? 'bg-brand-dark text-white border-brand-dark' : 'bg-white text-slate-600 border-brand-border hover:bg-slate-50'}">${l}</button>`).join('')}
+                        ${[['tous', 'Tous']].concat(Object.keys(niv.parcours).map((k) => [k, k])).map(([v, l]) => `<button type="button" data-parcours="${v}" title="${esc(v === 'tous' ? 'Tous les parcours' : niv.parcours[v])}" aria-pressed="${etat.parcours === v}" class="chip">${l}</button>`).join('')}
                     </div>` : ''}
                 </div>` : '';
+
+            /* Mini-quiz du niveau : accès au quiz express */
+            const qMats = niv.matieres.filter((m) => (QZ[m.id] || []).length);
+            const nbQuiz = qMats.reduce((s, m) => s + QZ[m.id].length, 0);
+            const recordExpress = window.Quiz ? window.Quiz.meilleur('express-' + niveau) : null;
+            const panneauQuiz = nbQuiz && window.Quiz ? `
+                <section class="mb-8 bg-white border border-slate-200/90 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4" aria-label="Quiz de révision">
+                    <div class="flex items-start gap-3.5 flex-1 min-w-0">
+                        <span class="w-11 h-11 shrink-0 rounded-xl bg-${c}-50 text-${c}-600 flex items-center justify-center"><i data-lucide="list-checks" class="w-5 h-5"></i></span>
+                        <div class="min-w-0">
+                            <h2 class="font-display text-base sm:text-[17px] font-bold text-brand-dark">Testez vos connaissances</h2>
+                            <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">${pluriel(nbQuiz, 'question')} de QCM sur ${pluriel(qMats.length, 'matière')}, avec correction immédiate et cartes mémo.${recordExpress ? ` Votre meilleur score au quiz express : <span class="font-semibold text-brand-dark">${recordExpress.pct} %</span>.` : ''}</p>
+                        </div>
+                    </div>
+                    <a href="#quiz" class="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm smooth-transition focus-ring shrink-0"><i data-lucide="play" class="w-4 h-4"></i>Quiz express</a>
+                </section>` : '';
 
             const mats = filtreMatieres();
             const groupesHtml = niv.groupes.map((g) => {
@@ -586,7 +656,7 @@
                 return `<section class="mb-8">
                     <div class="flex items-center gap-2 mb-3">
                         <i data-lucide="${g.icone}" class="w-4 h-4 text-${g.couleur}-600"></i>
-                        <h2 class="text-sm font-bold text-brand-dark">${esc(g.nom)}</h2>
+                        <h2 class="font-display text-[15px] font-bold text-brand-dark">${esc(g.nom)}</h2>
                         ${g.semestre && etat.semestre === 'tous' ? `<span class="text-[10px] font-semibold text-slate-500 bg-slate-100 rounded px-1.5 py-0.5">${g.semestre}</span>` : ''}
                         <span class="text-xs text-slate-400">${pluriel(liste.length, 'matière')} · ${pluriel(nb, 'document')}</span>
                     </div>
@@ -595,22 +665,32 @@
             }).join('');
 
             racine.innerHTML = `
-                <div class="w-full mb-6 sm:mb-8">
-                    <div class="inline-flex items-center gap-2 mb-4 px-3 py-1 bg-${c}-50 text-${c}-600 rounded-full text-xs font-semibold">
-                        <i data-lucide="${{ L1: 'book-open', L2: 'code', L3: 'award' }[niveau]}" class="w-3.5 h-3.5"></i> ${esc(niv.filiere || 'IRT')}
+                <nav class="w-full text-xs text-brand-gray mb-5 flex items-center gap-1.5 flex-wrap" aria-label="Fil d'Ariane">
+                    <a href="index.html" class="inline-flex items-center gap-1 hover:text-brand-dark font-medium"><i data-lucide="house" class="w-3.5 h-3.5"></i>Accueil</a>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
+                    <span class="text-brand-dark font-medium">${esc(nomNiv)}</span>
+                </nav>
+                <section class="w-full mb-8">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-slate-200/90 shadow-sm text-xs font-medium text-slate-600 mb-5">
+                        <span class="w-2 h-2 rounded-full bg-${c}-500" aria-hidden="true"></span>
+                        <span>${esc(niv.filiere || 'IRT')}</span>
+                        ${total ? `<span class="text-slate-300">•</span><span class="text-brand-dark font-semibold">${pluriel(total, 'document')}</span>` : ''}
                     </div>
-                    <h1 class="text-3xl md:text-4xl font-bold tracking-tight text-brand-dark leading-tight mb-2">${esc(niv.nom || NIVEAUX[niveau].nom)}</h1>
-                    <p class="text-base text-brand-gray max-w-2xl">${niv.matieres.length ? `Choisissez une matière pour retrouver ses épreuves par année, ses cours, ses TD, les corrigés et une fiche récap. <span class="whitespace-nowrap">${pluriel(niv.matieres.filter((m) => !m.id.endsWith('-autres')).length, 'matière')} · ${pluriel(total, 'document')}.</span>` : 'Les matières de ce niveau seront ajoutées au fur et à mesure des contributions.'}</p>
-                </div>
+                    <div class="flex items-center gap-4">
+                        <span class="folder-${niveau.toLowerCase()} tuile-niveau w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl flex items-center justify-center"><i data-lucide="${{ L1: 'book-open', L2: 'code', L3: 'award' }[niveau]}" class="w-6 h-6 sm:w-7 sm:h-7"></i></span>
+                        <h1 class="font-display text-[28px] sm:text-[36px] md:text-[42px] font-extrabold tracking-tight text-brand-dark leading-[1.1]">${esc(nomNiv)}</h1>
+                    </div>
+                    <p class="mt-4 text-base text-slate-600 max-w-2xl leading-relaxed">${niv.matieres.length ? `Choisissez une matière pour retrouver ses épreuves par année, ses cours, ses TD, les corrigés, une fiche récap et un quiz pour vous tester. <span class="whitespace-nowrap">${pluriel(nbMats, 'matière')}${nbQuiz ? ' · ' + pluriel(nbQuiz, 'question') + ' de quiz' : ''}.</span>` : 'Les matières de ce niveau seront ajoutées au fur et à mesure des contributions.'}</p>
+                </section>
                 ${niv.matieres.length ? `
-                <div class="w-full mb-6">
-                    <div class="flex items-center w-full bg-white border border-brand-border rounded overflow-hidden shadow-[0_1px_2px_rgba(0,0,0,0.02)] focus-within:border-slate-400 smooth-transition">
-                        <div class="pl-4 pr-2 text-slate-400"><i data-lucide="search" class="w-5 h-5" stroke-width="1.5"></i></div>
+                <div class="w-full mb-8">
+                    <div class="flex items-center w-full bg-white border border-slate-200/90 rounded-2xl overflow-hidden shadow-sm focus-within:border-blue-500 focus-within:ring-4 focus-within:ring-blue-500/10 smooth-transition">
+                        <div class="pl-4 pr-2.5 text-slate-400"><i data-lucide="search" class="w-5 h-5" stroke-width="1.75"></i></div>
                         <label for="recherche" class="sr-only">Rechercher une matière ou un document</label>
                         <input type="search" id="recherche" data-recherche autocomplete="off" enterkeyhint="search" value="${esc(etat.q)}"
-                               class="flex-1 py-3 px-2 text-sm text-brand-dark placeholder-slate-400 bg-transparent w-full min-w-0"
+                               class="flex-1 py-3.5 px-1 text-sm sm:text-[15px] text-brand-dark placeholder-slate-400 bg-transparent w-full min-w-0 outline-none"
                                placeholder="Rechercher une matière ou un document (ex. SQL 2022, rattrapage)…">
-                        <kbd class="hidden md:inline-block mr-3 text-[10px] font-medium text-slate-400 border border-brand-border rounded px-1.5 py-0.5">/</kbd>
+                        <kbd class="hidden md:inline-flex items-center justify-center mr-3.5 text-[11px] font-semibold text-slate-400 bg-slate-50 border border-slate-200 rounded-md px-2 py-0.5">/</kbd>
                     </div>
                 </div>
                 <div id="zone" class="w-full"></div>` : `<div class="w-full">${vide('Bientôt disponible', 'Vous avez des épreuves, cours ou TD de ' + esc(NIVEAUX[niveau].nom) + ' ? Partagez-les pour aider les prochaines promotions.')}</div>`}`;
@@ -621,14 +701,14 @@
             const rendreZone = () => {
                 const q = champ.value.trim();
                 etat.q = q;
-                if (!q) { zone.innerHTML = outils + groupesHtml; icones(); return; }
+                if (!q) { zone.innerHTML = panneauQuiz + outils + groupesHtml; icones(); return; }
                 const ms = matieresTrouvees(q, niveau);
                 const docs = rechercher(RES.filter((r) => r.niveau === niveau), q);
                 zone.innerHTML = `
                     ${ms.length ? `<section class="mb-6"><p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">Matières</p>
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${ms.map(carte).join('')}</div></section>` : ''}
                     ${docs.length ? `<section><p class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">${pluriel(docs.length, 'document')}</p>
-                        <div class="bg-white border border-brand-border rounded-xl shadow-sm"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${docs.slice(0, 60).map((r) => ligne(r, { contexte: true, q })).join('')}</ul></div>
+                        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${docs.slice(0, 60).map((r) => ligne(r, { contexte: true, q })).join('')}</ul></div>
                         ${docs.length > 60 ? '<p class="text-xs text-brand-gray mt-2">60 premiers résultats affichés : précisez la recherche.</p>' : ''}</section>`
                         : (ms.length ? '' : vide('Aucun résultat', 'Essayez un autre mot, ou ouvrez une matière pour parcourir tous ses documents.', 'search-x', false))}`;
                 icones();
@@ -652,7 +732,7 @@
             const liste = parMatiere[id] || [];
             const s = stats(id);
             const c = m.couleur || 'slate';
-            const compte = { epreuves: s.epreuves, cours: s.cours, td: s.td, corriges: s.corriges, recap: s.recap ? 1 : 0 };
+            const compte = { epreuves: s.epreuves, cours: s.cours, td: s.td, corriges: s.corriges, recap: s.recap ? 1 : 0, quiz: s.quiz };
             if (!onglet || !ONGLETS.some((o) => o.id === onglet)) onglet = ONGLETS.find((o) => compte[o.id])?.id || 'epreuves';
             document.title = `${m.nom} — ${NIVEAUX[niveau].nom} | ESGIS Ressources`;
 
@@ -663,6 +743,8 @@
 
             racine.innerHTML = `
                 <nav class="w-full text-xs text-brand-gray mb-5 flex items-center gap-1.5 flex-wrap" aria-label="Fil d'Ariane">
+                    <a href="index.html" class="inline-flex items-center gap-1 hover:text-brand-dark font-medium"><i data-lucide="house" class="w-3.5 h-3.5"></i>Accueil</a>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
                     <a href="#" class="hover:text-brand-dark font-medium">${esc(NIVEAUX[niveau].nom)}</a>
                     <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
                     <span>${esc(g.nom || 'Matières')}</span>
@@ -670,13 +752,14 @@
                     <span class="text-brand-dark font-medium truncate max-w-[16rem]">${esc(nomCourt(m))}</span>
                 </nav>
                 <div class="w-full flex items-start gap-4 mb-6">
-                    <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-${c}-100 text-${c}-600 flex items-center justify-center shadow-sm"><i data-lucide="${m.icone}" class="w-6 h-6 sm:w-7 sm:h-7"></i></div>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-2xl bg-${c}-50 text-${c}-600 border border-${c}-100 flex items-center justify-center"><i data-lucide="${m.icone}" class="w-6 h-6 sm:w-7 sm:h-7"></i></div>
                     <div class="min-w-0">
-                        <h1 class="text-2xl md:text-3xl font-bold tracking-tight text-brand-dark leading-tight">${esc(m.nom)}</h1>
+                        <h1 class="font-display text-2xl md:text-[32px] font-extrabold tracking-tight text-brand-dark leading-tight">${esc(m.nom)}</h1>
                         ${meta.length ? `<p class="text-sm text-brand-gray mt-1">${esc(meta.join(' · '))}</p>` : ''}
                         <div class="flex flex-wrap gap-2 mt-3 text-xs">
-                            <span class="inline-flex items-center gap-1.5 bg-white border border-brand-border rounded px-2 py-1"><i data-lucide="files" class="w-3.5 h-3.5 text-slate-400"></i>${pluriel(s.total, 'document')}</span>
-                            ${s.de ? `<span class="inline-flex items-center gap-1.5 bg-white border border-brand-border rounded px-2 py-1"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>${s.de} → ${s.a}</span>` : ''}
+                            <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1"><i data-lucide="files" class="w-3.5 h-3.5 text-slate-400"></i>${pluriel(s.total, 'document')}</span>
+                            ${s.de ? `<span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>${s.de} → ${s.a}</span>` : ''}
+                            ${s.quiz ? `<a href="${lien(id, 'quiz')}" class="inline-flex items-center gap-1.5 bg-brand-dark hover:bg-slate-800 text-white rounded-lg px-2.5 py-1 font-semibold smooth-transition focus-ring"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i>S'entraîner · ${pluriel(s.quiz, 'question')}</a>` : ''}
                         </div>
                     </div>
                 </div>
@@ -688,8 +771,8 @@
                 </div>
                 <div id="onglet" class="w-full min-h-[40vh]"></div>
                 <div class="w-full grid grid-cols-2 gap-3 mt-12 pt-6 border-t border-brand-border">
-                    <div>${prec ? `<a href="${lien(prec.id)}" class="group block rounded-lg p-3 hover:bg-white border border-transparent hover:border-brand-border smooth-transition"><span class="text-[11px] text-brand-gray flex items-center gap-1"><i data-lucide="arrow-left" class="w-3 h-3"></i>Précédente</span><span class="text-sm font-medium text-brand-dark clamp-2">${esc(nomCourt(prec))}</span></a>` : ''}</div>
-                    <div class="text-right">${suiv ? `<a href="${lien(suiv.id)}" class="group block rounded-lg p-3 hover:bg-white border border-transparent hover:border-brand-border smooth-transition"><span class="text-[11px] text-brand-gray flex items-center justify-end gap-1">Suivante<i data-lucide="arrow-right" class="w-3 h-3"></i></span><span class="text-sm font-medium text-brand-dark clamp-2">${esc(nomCourt(suiv))}</span></a>` : ''}</div>
+                    <div>${prec ? `<a href="${lien(prec.id)}" class="group block rounded-xl p-3 hover:bg-white border border-transparent hover:border-brand-border smooth-transition"><span class="text-[11px] text-brand-gray flex items-center gap-1"><i data-lucide="arrow-left" class="w-3 h-3"></i>Précédente</span><span class="text-sm font-medium text-brand-dark clamp-2">${esc(nomCourt(prec))}</span></a>` : ''}</div>
+                    <div class="text-right">${suiv ? `<a href="${lien(suiv.id)}" class="group block rounded-xl p-3 hover:bg-white border border-transparent hover:border-brand-border smooth-transition"><span class="text-[11px] text-brand-gray flex items-center justify-end gap-1">Suivante<i data-lucide="arrow-right" class="w-3 h-3"></i></span><span class="text-sm font-medium text-brand-dark clamp-2">${esc(nomCourt(suiv))}</span></a>` : ''}</div>
                 </div>`;
 
             const zone = $('#onglet');
@@ -705,7 +788,7 @@
                     if (!filtres.some((f) => f[0] === etat.sous)) etat.sous = 'tous';
                     const sel = items.filter((r) => etat.sous === 'tous' || (etat.sous === 'photos' ? r.type === 'photos' : r.sous === etat.sous));
                     zone.innerHTML = items.length ? `
-                        ${filtres.length > 2 ? `<div class="flex gap-2 scroll-x mb-6">${filtres.map(([v, l, n]) => `<button type="button" data-sous="${esc(v)}" aria-pressed="${etat.sous === v}" class="shrink-0 text-xs font-medium px-3 py-1.5 rounded border smooth-transition ${etat.sous === v ? 'bg-brand-dark text-white border-brand-dark' : 'bg-white text-slate-600 border-brand-border hover:bg-slate-50'}">${esc(l)} <span class="${etat.sous === v ? 'text-slate-300' : 'text-slate-400'}">${n}</span></button>`).join('')}</div>` : ''}
+                        ${filtres.length > 2 ? `<div class="flex gap-2 scroll-x mb-6">${filtres.map(([v, l, n]) => `<button type="button" data-sous="${esc(v)}" aria-pressed="${etat.sous === v}" class="chip">${esc(l)} <span class="chip-nb">${n}</span></button>`).join('')}</div>` : ''}
                         ${parAnnee(sel)}` : vide('Pas encore d\'épreuve pour cette matière', 'Vous avez un sujet de contrôle ou d\'examen ? Partagez-le pour aider les autres étudiants.');
                     icones();
                 };
@@ -713,10 +796,27 @@
                 rendreEp();
                 return;
             }
+            if (onglet === 'quiz') {
+                const qs = questionsDe(id);
+                if (qs.length && window.Quiz) {
+                    window.Quiz.monter(zone, {
+                        cle: id,
+                        couleur: c,
+                        titre: 'Quiz · ' + nomCourt(m),
+                        sousTitre: `${pluriel(qs.length, 'question')} pour vérifier l'essentiel du cours, avec la correction expliquée après chaque réponse.`,
+                        questions: qs,
+                        signaler: signalerQuestion,
+                        proposer: lienQuestion,
+                    });
+                } else {
+                    zone.innerHTML = videQuiz();
+                }
+                return;
+            }
             if (onglet === 'recap') {
                 const rc = CONT.recaps && CONT.recaps[id];
                 zone.innerHTML = rc ? `
-                    <div class="bg-white border border-brand-border rounded-xl shadow-sm overflow-hidden">
+                    <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm overflow-hidden">
                         <div class="px-4 sm:px-6 py-3 border-b border-brand-border bg-violet-50/60 flex items-center justify-between gap-3">
                             <p class="text-sm font-semibold text-violet-800 flex items-center gap-2"><i data-lucide="sparkles" class="w-4 h-4"></i>Fiche récap</p>
                             <button type="button" data-imprimer-recap="Récap — ${esc(m.nom)}" class="text-xs font-medium text-slate-600 hover:text-brand-dark bg-white border border-brand-border rounded px-2.5 py-1.5 flex items-center gap-1 focus-ring"><i data-lucide="printer" class="w-3.5 h-3.5"></i>Imprimer / PDF</button>
@@ -732,13 +832,13 @@
                     ${proposes.length ? `<section class="mb-8">
                         <h2 class="text-sm font-bold text-brand-dark mb-1 flex items-center gap-2"><i data-lucide="check-check" class="w-4 h-4 text-emerald-600"></i>Corrigés proposés</h2>
                         <p class="text-xs text-brand-gray mb-3">Rédigés avec l'aide d'une IA à partir des sujets : utiles pour vérifier votre démarche, à confronter au cours.</p>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${proposes.map((r) => `<button type="button" data-corrige="${r.id}" class="text-left bg-white border border-brand-border hover:border-emerald-300 hover:shadow-md rounded-xl p-4 smooth-transition focus-ring">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${proposes.map((r) => `<button type="button" data-corrige="${r.id}" class="text-left bg-white border border-slate-200/90 shadow-sm hover:border-emerald-300 hover:shadow-md rounded-2xl p-4 smooth-transition focus-ring">
                             <div class="flex items-center gap-2 text-[11px] mb-1.5"><span class="px-1.5 py-0.5 rounded bg-red-50 text-red-600 font-medium">${esc(r.sous || 'Épreuve')}</span>${r.annee ? `<span class="text-slate-400">${esc(r.annee)}</span>` : ''}</div>
                             <p class="text-sm font-semibold text-brand-dark clamp-2">${esc(r.titre)}</p>
                             <p class="text-xs text-emerald-700 font-medium mt-2 flex items-center gap-1">Voir le corrigé <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p></button>`).join('')}</div>
                     </section>` : ''}
                     ${items.length ? `<section><h2 class="text-sm font-bold text-brand-dark mb-3 flex items-center gap-2"><i data-lucide="file-check-2" class="w-4 h-4"></i>Documents corrigés et TD traités</h2>
-                        <div class="bg-white border border-brand-border rounded-xl"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${items.map((r) => ligne(r)).join('')}</ul></div></section>` : ''}`
+                        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${items.map((r) => ligne(r)).join('')}</ul></div></section>` : ''}`
                     : vide('Pas encore de corrigé', 'Les corrigés proposés arrivent progressivement. Vous avez corrigé une épreuve ? Partagez votre correction.', 'file-check-2');
                 return;
             }
@@ -748,7 +848,7 @@
                 const l = items.filter((r) => r.type === t).sort((a, b) => (b._an - a._an) || a.titre.localeCompare(b.titre, 'fr', { numeric: true }));
                 return `<section class="mb-8">
                     <h2 class="text-sm font-bold text-brand-dark mb-3 flex items-center gap-2"><i data-lucide="${TYPES[t].icone}" class="w-4 h-4"></i>${esc(TYPES[t].label)}<span class="text-xs font-medium text-slate-400">${l.length}</span></h2>
-                    <div class="bg-white border border-brand-border rounded-xl"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${l.map((r) => ligne(r, { badgeType: false })).join('')}</ul></div>
+                    <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${l.map((r) => ligne(r, { badgeType: false })).join('')}</ul></div>
                 </section>`;
             }).join('') : vide(onglet === 'cours' ? 'Pas encore de cours pour cette matière' : 'Pas encore de TD ou de TP', 'Vous avez un support, des notes ou une série d\'exercices ? Partagez-les.');
         }
@@ -765,10 +865,45 @@
                     return `<section class="relative pl-6 sm:pl-8 pb-8 border-l-2 border-slate-100 last:pb-0">
                         <span class="absolute -left-[7px] top-1 w-3 h-3 rounded-full bg-white border-2 ${k === 'inconnue' ? 'border-slate-300' : 'border-brand-dark'}"></span>
                         <h3 class="text-sm font-bold text-brand-dark mb-3 flex items-baseline gap-2">${k === 'inconnue' ? 'Année non précisée' : esc(k)}<span class="text-xs font-medium text-slate-400">${pluriel(l.length, 'document')}</span></h3>
-                        <div class="bg-white border border-brand-border rounded-xl"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${l.map((r) => ligne(r, { sansAnnee: k !== 'inconnue' })).join('')}</ul></div>
+                        <div class="bg-white border border-slate-200/90 rounded-2xl shadow-sm"><ul class="p-1 sm:p-2 divide-y divide-slate-100">${l.map((r) => ligne(r, { sansAnnee: k !== 'inconnue' })).join('')}</ul></div>
                     </section>`;
                 }).join('')}
             </div>`;
+        }
+
+
+        /* ---------- Vue « quiz express » (#quiz) : questions de toutes les matières du niveau ---------- */
+        function vueQuiz() {
+            const nomNiv = niv.nom || NIVEAUX[niveau].nom;
+            document.title = `Quiz express — ${nomNiv} | ESGIS Ressources`;
+            const mats = niv.matieres.filter((m) => (QZ[m.id] || []).length);
+            const questions = [].concat(...mats.map((m) => questionsDe(m.id)));
+            racine.innerHTML = `
+                <nav class="w-full text-xs text-brand-gray mb-5 flex items-center gap-1.5 flex-wrap" aria-label="Fil d'Ariane">
+                    <a href="index.html" class="inline-flex items-center gap-1 hover:text-brand-dark font-medium"><i data-lucide="house" class="w-3.5 h-3.5"></i>Accueil</a>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
+                    <a href="#" class="hover:text-brand-dark font-medium">${esc(nomNiv)}</a>
+                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-300"></i>
+                    <span class="text-brand-dark font-medium">Quiz express</span>
+                </nav>
+                <section class="w-full mb-6">
+                    <h1 class="font-display text-[26px] sm:text-[32px] font-extrabold tracking-tight text-brand-dark leading-tight">Quiz express</h1>
+                    <p class="mt-2 text-base text-slate-600 max-w-2xl leading-relaxed">Des questions tirées au hasard dans les matières de la ${esc(nomNiv)}. Choisissez vos matières, répondez, puis repérez ce qu'il vous reste à revoir.</p>
+                </section>
+                <div id="quiz-zone" class="w-full"></div>`;
+            const zone = $('#quiz-zone');
+            if (!questions.length || !window.Quiz) { zone.innerHTML = videQuiz(); return; }
+            window.Quiz.monter(zone, {
+                cle: 'express-' + niveau,
+                couleur: NIVEAUX[niveau].couleur,
+                titre: 'Quiz express · ' + nomNiv,
+                sousTitre: `${pluriel(questions.length, 'question')} sur ${pluriel(mats.length, 'matière')}. Chaque partie tire de nouvelles questions au hasard.`,
+                questions,
+                matieres: mats.map((m) => ({ id: m.id, nom: nomCourt(m), n: QZ[m.id].length })),
+                lienMatiere: (id) => lien(id),
+                signaler: signalerQuestion,
+                proposer: lienQuestion,
+            });
         }
 
         afficher();

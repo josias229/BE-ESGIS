@@ -6,12 +6,14 @@ Site statique (HTML + Tailwind CDN + JavaScript) qui donne accès aux anciennes 
 
 | Fichier | Rôle |
 |---|---|
-| `index.html` | Accueil : recherche globale, filtres (épreuves, cours, TD/TP, corrigés, niveau), accès L1/L2/L3 |
-| `l1.html`, `l2.html`, `l3.html` | Ressources d'un niveau : recherche, filtres matière / type / année, navigation par matière |
+| `index.html` | Accueil : recherche globale, filtres (épreuves, cours, TD/TP, corrigés, niveau), accès L1/L2/L3 et aux mini-quiz |
+| `l1.html`, `l2.html`, `l3.html` | Ressources d'un niveau : recherche, filtres matière / type / année, navigation par matière, onglet « Quiz » de chaque matière et quiz express (`l1.html#quiz`) |
 | `assets/app.js` | Logique commune : recherche, filtres, aperçu (PDF, Word/PowerPoint, photos, vidéos), téléchargement |
 | `assets/catalogue.js` | **Généré automatiquement** : liste de toutes les ressources classées |
-| `assets/config.js` | Thème Tailwind + liens du site (dépôt, lien « Soumettre », lien « Devenir mentor ») |
-| `assets/style.css` | Styles communs (quadrillage, modales, responsive) |
+| `assets/config.js` | Thème Tailwind (polices, couleurs de la charte) + liens du site (dépôt, « Soumettre », « Devenir mentor », « Proposer une question ») |
+| `assets/quiz.js` | Moteur des mini-quiz : QCM corrigés à chaque réponse, cartes mémo, meilleurs scores enregistrés dans le navigateur |
+| `assets/quiz-questions.js` | **Banque de questions** des mini-quiz, matière par matière (à compléter à la main) |
+| `assets/style.css` | Styles communs à toutes les pages : charte, dossiers de l'accueil, onglets, puces, quiz, modales |
 | `outils/generer_catalogue.py` | Script qui scanne les dossiers et régénère le catalogue |
 | `outils/fichiers_ecartes.txt` | Fichiers volontairement non publiés (données personnelles, > 95 Mo) |
 
@@ -34,6 +36,24 @@ Le script reconnaît automatiquement :
 - **les doublons** : copies identiques et versions PDF + Word d'un même document sont regroupées.
 
 Les règles (matières, mots-clés, exclusions) se modifient en haut du script.
+
+## Mini-quiz de révision
+
+Chaque matière a un onglet **Quiz** (QCM noté ou cartes mémo), et chaque niveau un **quiz express** qui mélange les questions de plusieurs matières (`l1.html#quiz`, `l2.html#quiz`). Les meilleurs scores restent dans le navigateur de l'étudiant : rien n'est envoyé.
+
+Pour ajouter des questions, ouvrez `assets/quiz-questions.js` et complétez la liste de la matière (son identifiant est celui de `assets/catalogue.js`, par exemple `l1-sql`) :
+
+```js
+"l1-sql": [
+    { q: "Quelle clause filtre les groupes après un GROUP BY ?", r: ["HAVING", "WHERE", "ORDER BY", "DISTINCT"], ok: 0, e: "WHERE filtre les lignes avant le regroupement." },
+],
+```
+
+- `r` : 2 à 6 réponses ; `ok` : position de la bonne réponse (0 = la première). L'ordre est mélangé à l'affichage.
+- `e` : explication affichée après la réponse ; `code` (facultatif) : bloc de code sous l'énoncé.
+- Une matière sans questions affiche « Quiz en préparation » avec un lien « Proposer une question ».
+
+Les questions fournies ont été rédigées avec l'aide d'une IA à partir des programmes : faites-les relire par la promo et corrigez-les si besoin (chaque question a un lien « Signaler une erreur »).
 
 ## Points d'attention
 

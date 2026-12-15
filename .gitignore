@@ -39,3 +39,6 @@ desktop.ini
 ._*
 .~lock*
 .publication-en-cours
+
+# Sauvegardes locales avant modification (ne pas publier)
+_sauvegarde-*/
