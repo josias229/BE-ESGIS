@@ -265,7 +265,7 @@
                 ${choixMatieres}${blocLongueur}
                 <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <button type="button" data-q-mode="qcm" class="quiz-mode focus-ring" ${n ? '' : 'disabled'}>
-                        <span class="quiz-mode-icone bg-brand-dark text-white"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
+                        <span class="quiz-mode-icone bg-${c}-600 text-white"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
                         <span class="min-w-0">
                             <span class="block text-sm font-bold text-brand-dark">Lancer le quiz</span>
                             <span class="block text-xs text-slate-500 mt-0.5 leading-relaxed">${pluriel(parPartie, 'question')} · correction immédiate et score final</span>

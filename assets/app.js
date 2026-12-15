@@ -645,7 +645,7 @@
                             <p class="text-sm text-slate-500 mt-0.5 leading-relaxed">${pluriel(nbQuiz, 'question')} de QCM sur ${pluriel(qMats.length, 'matière')}, avec correction immédiate et cartes mémo.${recordExpress ? ` Votre meilleur score au quiz express : <span class="font-semibold text-brand-dark">${recordExpress.pct} %</span>.` : ''}</p>
                         </div>
                     </div>
-                    <a href="#quiz" class="inline-flex items-center justify-center gap-2 bg-brand-dark hover:bg-slate-800 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm smooth-transition focus-ring shrink-0"><i data-lucide="play" class="w-4 h-4"></i>Quiz express</a>
+                    <a href="#quiz" class="inline-flex items-center justify-center gap-2 bg-${c}-600 hover:bg-${c}-700 text-white text-sm font-semibold py-2.5 px-4 rounded-xl shadow-sm smooth-transition focus-ring shrink-0"><i data-lucide="play" class="w-4 h-4"></i>Quiz express</a>
                 </section>` : '';
 
             const mats = filtreMatieres();
@@ -759,7 +759,7 @@
                         <div class="flex flex-wrap gap-2 mt-3 text-xs">
                             <span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1"><i data-lucide="files" class="w-3.5 h-3.5 text-slate-400"></i>${pluriel(s.total, 'document')}</span>
                             ${s.de ? `<span class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2 py-1"><i data-lucide="calendar-range" class="w-3.5 h-3.5 text-slate-400"></i>${s.de} → ${s.a}</span>` : ''}
-                            ${s.quiz ? `<a href="${lien(id, 'quiz')}" class="inline-flex items-center gap-1.5 bg-brand-dark hover:bg-slate-800 text-white rounded-lg px-2.5 py-1 font-semibold smooth-transition focus-ring"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i>S'entraîner · ${pluriel(s.quiz, 'question')}</a>` : ''}
+                            ${s.quiz ? `<a href="${lien(id, 'quiz')}" class="inline-flex items-center gap-1.5 bg-${NIVEAUX[niveau].couleur}-600 hover:bg-${NIVEAUX[niveau].couleur}-700 text-white rounded-lg px-2.5 py-1 font-semibold smooth-transition focus-ring"><i data-lucide="list-checks" class="w-3.5 h-3.5"></i>S'entraîner · ${pluriel(s.quiz, 'question')}</a>` : ''}
                         </div>
                     </div>
                 </div>
